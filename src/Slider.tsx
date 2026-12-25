@@ -8,6 +8,8 @@ const SLOP = 6
 type Props = {
   label: string
   value: number
+  /** 이름 옆에 보여 줄 값 */
+  text: string
   /** 없으면 아직 연결하지 않은 슬라이더 */
   onLive?: (value: number) => void
   onCommit?: () => void
@@ -18,7 +20,7 @@ type Props = {
  * 사파리의 기본 슬라이더는 손잡이를 정확히 잡아야 움직여서 터치는 직접 처리한다.
  * 스크롤하다 스쳐서 값이 바뀌지 않게, 손가락과 펜슬은 옆으로 밀 때만 지금 값에서부터 움직인다.
  */
-export function Slider({ label, value, onLive, onCommit }: Props) {
+export function Slider({ label, value, text, onLive, onCommit }: Props) {
   /** 손잡이를 잡은 위치와 손잡이 중심의 차이 */
   const grab = useRef<number | null>(null)
   /** 스크롤인지 조절인지 아직 모르는 터치의 시작점 */
@@ -65,7 +67,9 @@ export function Slider({ label, value, onLive, onCommit }: Props) {
 
   return (
     <label className="slider">
-      <span>{label}</span>
+      <span>
+        {label} <output>{text}</output>
+      </span>
       <div
         className="track"
         onPointerDown={down}
@@ -76,6 +80,8 @@ export function Slider({ label, value, onLive, onCommit }: Props) {
       >
         <input
           type="range"
+          aria-label={label}
+          aria-valuetext={text}
           min={0}
           max={100}
           step={0.1}

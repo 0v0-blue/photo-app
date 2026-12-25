@@ -80,7 +80,7 @@ export function Stage({ photo, doc, dispatch, drawing, onDrawn }: Props) {
       drawUncutPhoto(ctx, photo.work, doc.transform, box)
       if (stroke.current) drawStroke(ctx, stroke.current.points, box)
     } else {
-      drawMaskedPhoto(ctx, photo.work, toMask(doc), doc.transform, box)
+      drawMaskedPhoto(ctx, photo.work, toMask(doc, photo.work), doc.transform, box)
     }
     ctx.restore()
   }, [photo, doc, drawing, size])
@@ -108,6 +108,14 @@ export function Stage({ photo, doc, dispatch, drawing, onDrawn }: Props) {
     return { x: (e.clientX - rect.left - box.cx) / box.side, y: (e.clientY - rect.top - box.cy) / box.side }
   }
 
+  /** 손가락 위치를 사진을 놓는 좌표로 바꾼다. */
+  const toPhoto = (e: { clientX: number; clientY: number }, box: Box): Point => {
+    const p = toBox(e, box)
+    const { scale, rotation } = toMask(doc, photo.work).photo
+    const [cos, sin] = [Math.cos(rotation) / scale, Math.sin(rotation) / scale]
+    return { x: cos * p.x + sin * p.y, y: cos * p.y - sin * p.x }
+  }
+
   const drawDown = (e: PointerEvent<HTMLCanvasElement>, box: Box) => {
     if (e.pointerType === 'pen') penUsed.current = true
     else if (penUsed.current) return
@@ -124,7 +132,7 @@ export function Stage({ photo, doc, dispatch, drawing, onDrawn }: Props) {
     if (drawing) return drawDown(e, box)
     if (pointers.current.size >= 2) return
     e.currentTarget.setPointerCapture(e.pointerId)
-    pointers.current.set(e.pointerId, toBox(e, box))
+    pointers.current.set(e.pointerId, toPhoto(e, box))
   }
 
   const move = (e: PointerEvent<HTMLCanvasElement>) => {
@@ -137,7 +145,7 @@ export function Stage({ photo, doc, dispatch, drawing, onDrawn }: Props) {
     }
     if (!pointers.current.has(e.pointerId)) return
     const from = [...pointers.current.values()]
-    pointers.current.set(e.pointerId, toBox(e, box))
+    pointers.current.set(e.pointerId, toPhoto(e, box))
     const to = [...pointers.current.values()]
     const aspect = coverSize(photo.work.width, photo.work.height)
     dispatch({ type: 'live', update: (d) => ({ ...d, transform: applyGesture(d.transform, from, to, aspect) }) })

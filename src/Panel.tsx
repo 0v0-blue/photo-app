@@ -1,18 +1,16 @@
 import { memo, type Dispatch } from 'react'
 import type { Action, Doc } from './history'
+import { rotationToDegrees, sizeToPx } from './mask'
 import { ShapeButton } from './ShapeButton'
-import { getShape, SHAPE_COUNT } from './shapes'
+import { SHAPES } from './shapes'
 import { Slider } from './Slider'
 
 type ShapeProps = {
-  /** 바로 뜨는 모양의 이름 */
-  quick: string[]
   shape: Doc['shape']
   size: number
   rotation: number
   dispatch: Dispatch<Action>
   onSelectShape: (name: string) => void
-  onOpenLibrary: () => void
   canDraw: boolean
   drawing: boolean
   onToggleDrawing: () => void
@@ -37,19 +35,14 @@ export const Panel = memo(function Panel({ canFinish, onFinish, ...props }: Prop
 })
 
 function ShapeTools(props: ShapeProps) {
-  const { quick, shape, size, rotation, dispatch, onSelectShape, onOpenLibrary, canDraw, drawing, onToggleDrawing } = props
+  const { shape, size, rotation, dispatch, onSelectShape, canDraw, drawing, onToggleDrawing } = props
   const selected = shape.kind === 'preset' && !drawing ? shape.name : null
   const commit = () => dispatch({ type: 'commit' })
   return (
     <>
-      <div className="title-row">
-        <h1>모양</h1>
-        <button className="link" onClick={onOpenLibrary}>
-          {SHAPE_COUNT}개 모두 보기
-        </button>
-      </div>
-      <div className="quick">
-        {quick.map(getShape).map((s) => (
+      <h1>모양</h1>
+      <div className="shapes">
+        {SHAPES.map((s) => (
           <ShapeButton key={s.name} shape={s} selected={s.name === selected} size={38} onSelect={onSelectShape} />
         ))}
       </div>
@@ -57,12 +50,14 @@ function ShapeTools(props: ShapeProps) {
         <Slider
           label="크기"
           value={size}
+          text={`${sizeToPx(size)}px`}
           onLive={(value) => dispatch({ type: 'live', update: (d) => ({ ...d, size: value }) })}
           onCommit={commit}
         />
         <Slider
           label="회전"
           value={rotation}
+          text={`${rotationToDegrees(rotation)}°`}
           onLive={(value) => dispatch({ type: 'live', update: (d) => ({ ...d, rotation: value }) })}
           onCommit={commit}
         />

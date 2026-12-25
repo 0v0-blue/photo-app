@@ -30,6 +30,8 @@ export function drawMaskedPhoto(
   ctx.translate(box.cx, box.cy)
   ctx.scale(box.side, box.side)
   ctx.clip(path, mask.fillRule)
+  ctx.rotate(mask.photo.rotation)
+  ctx.scale(mask.photo.scale, mask.photo.scale)
   drawPlacedPhoto(ctx, photo, t)
   ctx.restore()
 }

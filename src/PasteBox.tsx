@@ -2,13 +2,15 @@ import { useRef, useState, type ClipboardEvent } from 'react'
 import { pastedFile, pastedImage } from './paste'
 
 type Props = {
+  /** 버튼으로 이미 붙여 봤는데 사진이 아니었는지 */
+  notPhoto: boolean
   onPhoto: (file: File) => void
   onClose: () => void
 }
 
 /** 버튼으로 못 읽은 사진을 길게 눌러 직접 붙여넣는 창 */
-export function PasteBox({ onPhoto, onClose }: Props) {
-  const [failed, setFailed] = useState(false)
+export function PasteBox({ notPhoto, onPhoto, onClose }: Props) {
+  const [failed, setFailed] = useState(notPhoto)
   const box = useRef<HTMLDivElement>(null)
 
   const onPaste = (e: ClipboardEvent) => {

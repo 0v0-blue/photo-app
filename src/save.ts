@@ -10,7 +10,7 @@ const SIZE = 2160
 
 /** 모양대로 자른 사진을 투명 PNG로 만든다. */
 export async function renderFile(photo: Photo, doc: Doc): Promise<File> {
-  const mask = toMask(doc)
+  const mask = toMask(doc, photo.work)
   const { width, height, box } = fitToMask(mask, SIZE)
   const canvas = document.createElement('canvas')
   canvas.width = width
@@ -21,7 +21,7 @@ export async function renderFile(photo: Photo, doc: Doc): Promise<File> {
 
     // 작업용 사진이 저장 크기보다 작게 되면 원본을 다시 읽어서 그린다.
     const cover = coverSize(photo.work.width, photo.work.height)
-    const drawnWidth = cover.w * doc.transform.scale * box.side
+    const drawnWidth = cover.w * doc.transform.scale * mask.photo.scale * box.side
     const useOriginal = drawnWidth > photo.canvas.width && photo.work.width > photo.canvas.width
     const original = useOriginal ? await openImage(photo.file).catch(() => null) : null
     try {

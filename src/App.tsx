@@ -2,9 +2,7 @@ import { useCallback, useEffect, useReducer, useRef, useState, type ChangeEvent 
 import { DEFAULT_ROTATION, DEFAULT_SIZE, historyReducer, initialHistory, type MaskShape } from './history'
 import { Finish } from './Finish'
 import { Icon } from './Icon'
-import { Library } from './Library'
 import { Panel } from './Panel'
-import { useQuickShapes } from './quickShapes'
 import { readPhoto } from './paste'
 import { PasteBox } from './PasteBox'
 import { loadPhoto, releasePhoto, type Photo } from './photo'
@@ -25,22 +23,16 @@ export function App() {
   const [status, setStatus] = useState<Status>('idle')
   const [history, dispatch] = useReducer(historyReducer, initialHistory)
   const [drawing, setDrawing] = useState(false)
-  const [libraryOpen, setLibraryOpen] = useState(false)
   const [finishing, setFinishing] = useState(false)
-  const [pasting, setPasting] = useState(false)
+  const [pasting, setPasting] = useState<'ask' | 'not-photo' | null>(null)
   const input = useRef<HTMLInputElement>(null)
   const latest = useRef(0)
-  const [quick, setQuick] = useQuickShapes()
   const doc = history.present
   const output = useExport(photo, doc, history.base === null, finishing)
   const step = output.state.step
   const notice = step === 'ready' || step === 'error' || step === 'copy-error' ? NOTICES[step] : null
 
   const pick = () => input.current?.click()
-  const openLibrary = useCallback(() => {
-    setDrawing(false)
-    setLibraryOpen(true)
-  }, [])
   const finish = useCallback(() => {
     setDrawing(false)
     setFinishing(true)
@@ -91,6 +83,7 @@ export function App() {
   const reset = () => {
     latest.current++
     output.close()
+    setDrawing(false)
     setFinishing(false)
     setPhoto(null)
     dispatch({ type: 'reset' })
@@ -98,9 +91,9 @@ export function App() {
   const paste = async () => {
     const file = await readPhoto()
     if (file) void open(file)
-    else setPasting(true)
+    else setPasting(file === null ? 'not-photo' : 'ask')
   }
-  const dropping = useDrop(!libraryOpen && !finishing && !pasting && notice === null, (file) => {
+  const dropping = useDrop(!finishing && !pasting && notice === null, (file) => {
     if (file) return void open(file)
     latest.current++ // 불러오던 사진이 안내를 덮지 않게
     setStatus('error')
@@ -110,7 +103,7 @@ export function App() {
 
   return (
     <>
-      <div className="app" inert={libraryOpen || finishing || pasting || notice !== null}>
+      <div className="app" inert={finishing || pasting !== null || notice !== null}>
         <div className={dropping ? 'work dropping' : 'work'}>
           {photo && status === 'idle' && (
             <Stage
@@ -127,9 +120,10 @@ export function App() {
               사진
             </button>
             {photo && status === 'idle' && (
-              <button className="paste" onClick={paste}>
-                붙여넣기
-              </button>
+              <div className="photo-actions">
+                <button onClick={paste}>붙여넣기</button>
+                <button onClick={reset}>취소</button>
+              </div>
             )}
             <div className="history">
               <button aria-label="되돌리기" onClick={undo} disabled={!canUndo}>
@@ -170,7 +164,6 @@ export function App() {
           )}
         </div>
         <Panel
-          quick={quick}
           shape={doc.shape}
           size={doc.size}
           rotation={doc.rotation}
@@ -178,7 +171,6 @@ export function App() {
           onFinish={finish}
           dispatch={dispatch}
           onSelectShape={selectShape}
-          onOpenLibrary={openLibrary}
           canDraw={photo !== null && status === 'idle'}
           drawing={drawing}
           onToggleDrawing={toggleDrawing}
@@ -215,20 +207,12 @@ export function App() {
       )}
       {pasting && (
         <PasteBox
+          notPhoto={pasting === 'not-photo'}
           onPhoto={(file) => {
-            setPasting(false)
+            setPasting(null)
             void open(file)
           }}
-          onClose={() => setPasting(false)}
-        />
-      )}
-      {libraryOpen && (
-        <Library
-          selected={doc.shape.kind === 'preset' ? doc.shape.name : null}
-          onSelect={selectShape}
-          quick={quick}
-          onQuickChange={setQuick}
-          onDone={() => setLibraryOpen(false)}
+          onClose={() => setPasting(null)}
         />
       )}
     </>
