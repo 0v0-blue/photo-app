@@ -1,6 +1,6 @@
 import { memo, type Dispatch } from 'react'
 import type { Action, Doc } from './history'
-import { rotationToDegrees, sizeToPx } from './mask'
+import { degreesToRotation, pxToSize, rotationToDegrees, sizeToPx } from './mask'
 import { ShapeButton } from './ShapeButton'
 import { SHAPES } from './shapes'
 import { Slider } from './Slider'
@@ -50,14 +50,18 @@ function ShapeTools(props: ShapeProps) {
         <Slider
           label="크기"
           value={size}
-          text={`${sizeToPx(size)}px`}
+          shown={sizeToPx(size)}
+          unit="px"
+          onEnter={(px) => dispatch({ type: 'set', update: (d) => ({ ...d, size: pxToSize(px) }) })}
           onLive={(value) => dispatch({ type: 'live', update: (d) => ({ ...d, size: value }) })}
           onCommit={commit}
         />
         <Slider
           label="회전"
           value={rotation}
-          text={`${rotationToDegrees(rotation)}°`}
+          shown={rotationToDegrees(rotation)}
+          unit="°"
+          onEnter={(deg) => dispatch({ type: 'set', update: (d) => ({ ...d, rotation: degreesToRotation(deg) }) })}
           onLive={(value) => dispatch({ type: 'live', update: (d) => ({ ...d, rotation: value }) })}
           onCommit={commit}
         />

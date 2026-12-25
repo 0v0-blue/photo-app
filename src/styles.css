@@ -34,15 +34,17 @@ h2 { margin: 0; font-weight: 600; }
 .work.dropping:not(:has(.dropzone))::after { content: ''; position: absolute; inset: 12px; border: 2px dashed #0f7c86; border-radius: 16px; pointer-events: none; }
 .topbar { position: relative; height: 76px; flex: none; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; pointer-events: none; }
 .topbar button { pointer-events: auto; }
+.cancel { height: 44px; min-width: 44px; padding: 0 8px; margin: 0 auto 0 8px; font-weight: 500; }
 .back { height: 44px; display: flex; align-items: center; gap: 8px; font-weight: 500; }
-.photo-actions { display: flex; margin: 0 auto 0 8px; }
-.photo-actions button { height: 44px; min-width: 44px; padding: 0 8px; font-weight: 500; white-space: nowrap; }
 .history { display: flex; gap: 4px; }
 .history button { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
 .notice { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 0 20px 60px; text-align: center; font-weight: 500; }
 .notice p { margin: 0; }
 .dropzone { margin: 0 24px 24px; padding: 20px; border: 2px dashed #5dbcc1; border-radius: 24px; font-size: 18px; font-weight: 600; }
-.dropzone .copy { padding: 0 32px; }
+.dropzone .hint { font-size: 16px; font-weight: 500; color: #48686c; margin-top: -8px; }
+/* 점선 칸 전체를 덮어 어디를 눌러도 사진을 고른다. */
+.pick { position: absolute; inset: 0; }
+.dropzone .link { position: relative; z-index: 1; padding: 0 12px; }
 .dropzone svg { width: 48px; height: 48px; }
 .work.dropping .dropzone { border-color: #0f7c86; background: #c2ebec; }
 
@@ -57,9 +59,12 @@ h2 { margin: 0; font-weight: 600; }
 .options { display: grid; gap: 8px; }
 .option { height: 46px; border-radius: 12px; font-weight: 500; background: #f6fcfc; }
 .option[aria-pressed='true'] { background: #c2ebec; }
+.sliders { display: grid; gap: 6px; }
 .slider { display: flex; align-items: center; gap: 14px; height: 44px; font-weight: 500; }
-.slider span { width: 84px; flex: none; display: flex; justify-content: space-between; white-space: nowrap; }
-.slider output { font-weight: 600; color: #0f7c86; font-variant-numeric: tabular-nums; }
+.slider .name { flex: none; }
+.number { flex: none; width: 76px; display: flex; align-items: center; gap: 2px; margin-left: -4px; color: #0f7c86; font-weight: 600; }
+.number input { box-sizing: border-box; width: 54px; height: 44px; padding: 0 6px; border: 1px solid #c2dfe0; border-radius: 10px; background: #f6fcfc; font: inherit; font-size: 16px; color: inherit; text-align: right; font-variant-numeric: tabular-nums; -webkit-user-select: text; user-select: text; }
+.number input:focus { outline: 2px solid #0f7c86; outline-offset: -1px; }
 .track { flex: 1; min-width: 0; height: 44px; display: flex; align-items: center; touch-action: pan-y; }
 .track input { pointer-events: none; }
 .copy { height: 52px; border-radius: 16px; background: #ffffff; font-size: 16px; font-weight: 600; }
@@ -84,9 +89,6 @@ input[type='range']::-moz-range-thumb { width: 18px; height: 18px; border-radius
 .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgb(15 54 59 / 0.3); }
 .dialog { box-sizing: border-box; width: 332px; max-width: 100%; padding: 28px 24px 14px; border-radius: 16px; background: #ffffff; display: flex; flex-direction: column; gap: 14px; text-align: center; font-weight: 500; }
 .dialog p { margin: 0 0 4px; line-height: 24px; }
-.paste-target { position: fixed; top: 50%; left: 50%; width: 1px; height: 1px; overflow: hidden; opacity: 0; font-size: 16px; -webkit-user-select: text; user-select: text; }
-.paste-box { height: 120px; overflow: hidden; border: 2px dashed #5dbcc1; border-radius: 16px; background: #f6fcfc; font-size: 16px; line-height: 116px; -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
-.paste-box:empty::before { content: attr(data-hint); font-weight: 600; pointer-events: none; }
 
 /* 세로로 돌리면 도구 패널이 아래로 내려간다. */
 @media (orientation: portrait) {
@@ -94,10 +96,10 @@ input[type='range']::-moz-range-thumb { width: 18px; height: 18px; border-radius
   .panel { width: 100%; max-height: 48%; padding: 12px 24px 16px; gap: 12px; }
   .tools { gap: 12px; }
   .shapes .shape { height: 52px; }
-  .shapes { grid-template-columns: repeat(13, minmax(0, 1fr)); }
+  .shapes { grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; }
   .sliders { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 }
 @media (orientation: portrait) and (max-width: 700px) {
   .shapes { grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); }
-  .sliders { display: block; }
+  .sliders { grid-template-columns: minmax(0, 1fr); gap: 6px; }
 }

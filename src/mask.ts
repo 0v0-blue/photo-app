@@ -30,6 +30,20 @@ const BASE_PX = 600
 /** 슬라이더 옆에 보여 줄 크기(px). 화면을 나눠도 같은 값이 나오게 시안 화면을 기준으로 한다. */
 export const sizeToPx = (size: number) => Math.round(sizeToScale(size) * BASE_PX)
 
+/** 직접 넣은 크기(px)를 슬라이더 값으로. 범위를 벗어나면 가장 가까운 값 */
+export function pxToSize(px: number) {
+  const scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, px / BASE_PX))
+  return scale <= 1
+    ? ((scale - MIN_SCALE) / (1 - MIN_SCALE)) * DEFAULT_SIZE
+    : DEFAULT_SIZE + ((scale - 1) / (MAX_SCALE - 1)) * (100 - DEFAULT_SIZE)
+}
+
+/** 직접 넣은 각도를 슬라이더 값으로. 270도는 -90도처럼 같은 방향으로 바꾼다. */
+export function degreesToRotation(degrees: number) {
+  const turn = Math.abs(degrees) <= 180 ? degrees : ((((degrees + 180) % 360) + 360) % 360) - 180
+  return (turn / 180) * 50 + 50
+}
+
 /** 회전 슬라이더 값을 각도로. 가운데가 0도 */
 const toDegrees = (rotation: number) => ((rotation - 50) / 50) * 180
 /** 슬라이더 옆에 보여 줄 각도. -0이 되지 않게 0을 더한다. */

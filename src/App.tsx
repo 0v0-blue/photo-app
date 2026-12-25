@@ -3,8 +3,6 @@ import { DEFAULT_ROTATION, DEFAULT_SIZE, historyReducer, initialHistory, type Ma
 import { Finish } from './Finish'
 import { Icon } from './Icon'
 import { Panel } from './Panel'
-import { readPhoto } from './paste'
-import { PasteBox } from './PasteBox'
 import { loadPhoto, releasePhoto, type Photo } from './photo'
 import { Stage } from './Stage'
 import { useDrop } from './useDrop'
@@ -24,7 +22,6 @@ export function App() {
   const [history, dispatch] = useReducer(historyReducer, initialHistory)
   const [drawing, setDrawing] = useState(false)
   const [finishing, setFinishing] = useState(false)
-  const [pasting, setPasting] = useState<'ask' | 'not-photo' | null>(null)
   const input = useRef<HTMLInputElement>(null)
   const latest = useRef(0)
   const doc = history.present
@@ -88,12 +85,7 @@ export function App() {
     setPhoto(null)
     dispatch({ type: 'reset' })
   }
-  const paste = async () => {
-    const file = await readPhoto()
-    if (file) void open(file)
-    else setPasting(file === null ? 'not-photo' : 'ask')
-  }
-  const dropping = useDrop(!finishing && !pasting && notice === null, (file) => {
+  const dropping = useDrop(!finishing && notice === null, (file) => {
     if (file) return void open(file)
     latest.current++ // 불러오던 사진이 안내를 덮지 않게
     setStatus('error')
@@ -103,7 +95,7 @@ export function App() {
 
   return (
     <>
-      <div className="app" inert={finishing || pasting !== null || notice !== null}>
+      <div className="app" inert={finishing || notice !== null}>
         <div className={dropping ? 'work dropping' : 'work'}>
           {photo && status === 'idle' && (
             <Stage
@@ -120,10 +112,9 @@ export function App() {
               사진
             </button>
             {photo && status === 'idle' && (
-              <div className="photo-actions">
-                <button onClick={paste}>붙여넣기</button>
-                <button onClick={reset}>취소</button>
-              </div>
+              <button className="cancel" onClick={reset}>
+                취소
+              </button>
             )}
             <div className="history">
               <button aria-label="되돌리기" onClick={undo} disabled={!canUndo}>
@@ -143,9 +134,8 @@ export function App() {
             <div className="notice dropzone" role="alert">
               <Icon d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9h.01" />
               <p>사진을 열 수 없어요. 다른 사진을 끌어와 주세요.</p>
-              <button className="copy" onClick={paste}>
-                붙여넣기
-              </button>
+              <p className="hint">눌러서 고를 수도 있어요</p>
+              <button className="pick" aria-label="사진 고르기" onClick={pick} />
               {photo && (
                 <button className="link" onClick={() => setStatus('idle')}>
                   이전 사진으로 돌아가기
@@ -157,9 +147,8 @@ export function App() {
             <div className="notice dropzone">
               <Icon d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9h.01" />
               <p>사진을 끌어와 주세요</p>
-              <button className="copy" onClick={paste}>
-                붙여넣기
-              </button>
+              <p className="hint">눌러서 고를 수도 있어요</p>
+              <button className="pick" aria-label="사진 고르기" onClick={pick} />
             </div>
           )}
         </div>
@@ -204,16 +193,6 @@ export function App() {
             </button>
           </div>
         </div>
-      )}
-      {pasting && (
-        <PasteBox
-          notPhoto={pasting === 'not-photo'}
-          onPhoto={(file) => {
-            setPasting(null)
-            void open(file)
-          }}
-          onClose={() => setPasting(null)}
-        />
       )}
     </>
   )
