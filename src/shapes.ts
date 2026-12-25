@@ -28,7 +28,7 @@ const REDRAWN: Record<string, string> = {
   하트: 'M50 90C20 68 5.64 51 5.64 29A22.36 22.36 0 0 1 47.74 18.5L50 22.75L52.26 18.5A22.36 22.36 0 0 1 94.36 29C94.36 51 80 68 50 90z',
 }
 
-/** 새로 그려 넣은 모양. 해당 줄의 맨 뒤와 바로 뜨는 목록의 맨 뒤에 붙는다. */
+/** 새로 그려 넣은 모양. 해당 줄의 맨 뒤에 붙는다. */
 const ADDED: { group: string; shape: Shape }[] = [
   {
     group: '사물',
@@ -66,6 +66,12 @@ export function getShape(name: string): Shape {
 
 export const hasShape = (name: string) => byName.has(name)
 export const SHAPE_COUNT = byName.size
-/** 처음에 바로 뜨는 모양. 시안의 순서를 따른다. */
-export const DEFAULT_QUICK: string[] = [...data.quick, ...ADDED.map((a) => a.shape.name)].filter(hasShape)
-export const DEFAULT_SHAPE = DEFAULT_QUICK[0]
+/** 처음에 바로 뜨는 모양과 순서 */
+export const DEFAULT_QUICK: string[] = [
+  '원', '부드러운 네모', '둥근 네모', '알약', '조약돌', '물방울 덩어리', '둥근 다섯 잎', '집',
+  '말풍선', '고양이', '하트', '열두 빛', '솜사탕 구름', '구름', '물방울', '햇살',
+  '여덟 잎', '우표', '여덟 빛', '물결 원', '국화', '둥근 별', '찢은 종이', '육각형',
+  '티켓',
+].filter(hasShape)
+/** 앱을 열었을 때 골라져 있는 모양 */
+export const DEFAULT_SHAPE = '여덟 잎'

@@ -44,13 +44,13 @@ export const Panel = memo(function Panel({
     <div className="panel">
       <div className="tools">
         <ShapeTools {...props} />
+        {preview && (
+          <div className="drag-out">
+            <img src={preview} alt="완성 이미지" draggable className={previewFresh ? undefined : 'stale'} />
+            <p>길게 누른 채 끌어서 다른 앱에 넣기</p>
+          </div>
+        )}
       </div>
-      {preview && (
-        <div className="drag-out">
-          <img src={preview} alt="완성 이미지" draggable className={previewFresh ? undefined : 'stale'} />
-          <p>길게 누른 채 끌어서 다른 앱에 넣기</p>
-        </div>
-      )}
       <div className="actions">
         <button className="copy" disabled={!canSave || saving} onClick={onCopy}>
           {copied ? '복사됨' : '복사'}
