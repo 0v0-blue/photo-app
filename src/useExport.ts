@@ -15,8 +15,8 @@ export type ExportState =
 /** 편집을 멈추고 이만큼 지나면 완성 이미지를 미리 만들어 둔다. */
 const SETTLE = 600
 
-/** 저장, 복사, 끌어 넣기에 쓰는 완성 이미지. 편집 중(settled가 false)에는 새로 만들지 않는다. */
-export function useExport(photo: Photo | null, doc: Doc, settled: boolean) {
+/** 저장, 복사, 끌어 넣기에 쓰는 완성 이미지. 편집 중(settled가 false)에는 새로 만들지 않고, 완성 화면(now)에서는 바로 만든다. */
+export function useExport(photo: Photo | null, doc: Doc, settled: boolean, now: boolean) {
   const [state, setState] = useState<ExportState>({ step: 'idle' })
   const [preview, setPreview] = useState<{ photo: Photo; doc: Doc; url: string } | null>(null)
   const busy = useRef(false)
@@ -44,12 +44,12 @@ export function useExport(photo: Photo | null, doc: Doc, settled: boolean) {
         (file) => live && setPreview({ photo, doc, url: URL.createObjectURL(file) }),
         () => {}, // 저장이나 복사를 누르면 그때 다시 시도하고 알린다.
       )
-    }, SETTLE)
+    }, now ? 0 : SETTLE)
     return () => {
       live = false
       clearTimeout(timer)
     }
-  }, [photo, doc, settled, getFile])
+  }, [photo, doc, settled, now, getFile])
   useEffect(() => () => void (preview && URL.revokeObjectURL(preview.url)), [preview])
 
   useEffect(() => {

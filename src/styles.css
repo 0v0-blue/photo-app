@@ -35,12 +35,14 @@ h2 { margin: 0; font-weight: 600; }
 .topbar { position: relative; height: 76px; flex: none; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; pointer-events: none; }
 .topbar button { pointer-events: auto; }
 .back { height: 44px; display: flex; align-items: center; gap: 8px; font-weight: 500; }
+.paste { height: 44px; margin: 0 auto 0 20px; font-weight: 500; }
 .history { display: flex; gap: 4px; }
 .history button { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
 .notice { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 0 20px 60px; text-align: center; font-weight: 500; }
 .notice p { margin: 0; }
+.choices { display: grid; gap: 8px; }
 
-/* 도구 패널. 저장 줄만 고정하고 나머지는 한 덩어리로 스크롤한다. */
+/* 도구 패널. 완료 버튼만 고정하고 나머지는 한 덩어리로 스크롤한다. */
 .panel { width: 380px; flex: none; box-sizing: border-box; background: #ffffff; padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 18px; }
 .tools { flex: 1 1 auto; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; touch-action: pan-y; display: flex; flex-direction: column; gap: 18px; }
 .tools > * { flex: none; }
@@ -56,19 +58,22 @@ h2 { margin: 0; font-weight: 600; }
 .slider span { width: 72px; flex: none; }
 .track { flex: 1; min-width: 0; height: 44px; display: flex; align-items: center; touch-action: pan-y; }
 .track input { pointer-events: none; }
-/* 자리가 모자라면 줄이지 않고 스크롤한다. */
-.drag-out { flex: 1 0 200px; min-height: 200px; max-height: 230px; margin-top: auto; display: flex; flex-direction: column; gap: 8px; text-align: center; font-weight: 500; }
-.drag-out p { margin: 0; color: #48686c; }
-.drag-out img { width: 100%; height: 0; flex: 1; min-height: 0; box-sizing: border-box; padding: 10px; border-radius: 14px; background: #f6fcfc; object-fit: contain; cursor: grab; -webkit-user-drag: element; -webkit-touch-callout: default; }
-.drag-out img.stale { opacity: 0.35; pointer-events: none; }
-.actions { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.copy { height: 52px; border-radius: 16px; background: #f6fcfc; font-size: 16px; font-weight: 600; }
+.copy { height: 52px; border-radius: 16px; background: #ffffff; font-size: 16px; font-weight: 600; }
 .save, .primary { height: 52px; flex: none; border-radius: 16px; background: #9cdfe1; font-size: 16px; font-weight: 600; }
 .primary { padding: 0 32px; }
 
 input[type='range'] { -webkit-appearance: none; appearance: none; flex: 1; min-width: 0; height: 6px; border-radius: 3px; margin: 0; opacity: 1; }
 input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; background: #ffffff; border: 2px solid #5dbcc1; box-sizing: border-box; }
 input[type='range']::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: #ffffff; border: 2px solid #5dbcc1; }
+
+/* 완성 화면 */
+.finish { position: fixed; inset: 0; background: #e9f7f7; display: flex; flex-direction: column; align-items: center; }
+.finish .topbar { width: 100%; }
+.finish p { margin: 0; padding: 20px 24px 24px; font-size: 16px; font-weight: 600; text-align: center; }
+.drag-out { flex: 1; min-height: 0; width: 100%; box-sizing: border-box; padding: 0 24px; display: flex; align-items: center; justify-content: center; font-weight: 500; }
+.drag-out img { max-width: 100%; max-height: 100%; cursor: grab; -webkit-user-drag: element; -webkit-touch-callout: default; }
+.drag-out img.stale { opacity: 0.35; pointer-events: none; }
+.actions { flex: none; width: 100%; max-width: 608px; box-sizing: border-box; padding: 0 24px 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
 /* 저장 안내 */
 .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgb(15 54 59 / 0.3); }
@@ -92,8 +97,9 @@ input[type='range']::-moz-range-thumb { width: 18px; height: 18px; border-radius
 /* 세로로 돌리면 도구 패널이 아래로 내려간다. */
 @media (orientation: portrait) {
   .app { flex-direction: column; }
-  .panel { width: 100%; max-height: 60%; }
-  .drag-out { flex: none; height: 150px; min-height: 0; }
+  .panel { width: 100%; max-height: 48%; padding: 12px 24px 16px; gap: 12px; }
+  .tools { gap: 12px; }
+  .quick .shape { height: 52px; }
   .quick { grid-template-columns: repeat(13, minmax(0, 1fr)); }
   .sliders { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 }

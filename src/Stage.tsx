@@ -8,11 +8,18 @@ import { applyGesture, coverSize, type Point } from './transform'
 /** 시안의 위 도구 줄 높이와 아래 여백 */
 const TOP = 76
 const BOTTOM = 60
+const BOTTOM_BELOW = 16
 
-type Size = { w: number; h: number }
+/** below: 도구 패널이 아래에 있는 세로 화면 */
+type Size = { w: number; h: number; below: boolean }
 
-/** 시안은 800x820 작업 화면에 600px 상자. 같은 비율로 늘고 줄어든다. */
+/** 시안은 800x820 작업 화면에 600px 상자. 같은 비율로 늘고 줄어든다. 세로 화면은 자리가 좁아 여백을 줄인다.
+ * 크기를 최대로 해도 위 도구 줄과 아래 끝에 닿지 않는 만큼만 채운다. */
 function workBox(size: Size): Box {
+  if (size.below) {
+    const areaH = Math.max(0, size.h - TOP - BOTTOM_BELOW)
+    return { cx: size.w / 2, cy: TOP + areaH / 2, side: Math.min(size.w * 0.88, areaH * 0.9) }
+  }
   const areaH = Math.max(0, size.h - TOP - BOTTOM)
   return { cx: size.w / 2, cy: TOP + areaH / 2, side: Math.min(size.w * (600 / 800), areaH * (600 / 684)) }
 }
@@ -34,11 +41,16 @@ export function Stage({ photo, doc, dispatch, drawing, onDrawn }: Props) {
   /** 펜슬을 한 번이라도 썼으면 이후 터치는 손바닥으로 보고 무시한다. */
   const penUsed = useRef(false)
   const frame = useRef(0)
-  const [size, setSize] = useState<Size>({ w: 0, h: 0 })
+  const [size, setSize] = useState<Size>({ w: 0, h: 0, below: false })
 
   useLayoutEffect(() => {
     const parent = canvasRef.current!.parentElement!
-    const measure = () => setSize({ w: parent.clientWidth, h: parent.clientHeight })
+    const measure = () => 
+      setSize({
+        w: parent.clientWidth,
+        h: parent.clientHeight,
+        below: window.matchMedia('(orientation: portrait)').matches,
+      })
     measure()
     const observer = new ResizeObserver(measure)
     observer.observe(parent)

@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useReducer, useRef, useState, type ChangeEvent } from 'react'
 import { DEFAULT_ROTATION, DEFAULT_SIZE, historyReducer, initialHistory, type MaskShape } from './history'
+import { Finish } from './Finish'
 import { Icon } from './Icon'
 import { Library } from './Library'
 import { Panel } from './Panel'
 import { useQuickShapes } from './quickShapes'
+import { readPhoto } from './paste'
 import { loadPhoto, releasePhoto, type Photo } from './photo'
 import { Stage } from './Stage'
 import { useDrop } from './useDrop'
@@ -12,7 +14,12 @@ import { useExport } from './useExport'
 const NOTICES = {
   ready: '이미지가 준비됐어요',
   error: '이미지를 만들지 못했어요. 다시 해 보세요.',
-  'copy-error': '복사하지 못했어요. 저장 버튼 위의 이미지를 길게 눌러서 복사하거나 끌어다 놓아 보세요.',
+  'copy-error': '복사하지 못했어요. 화면의 이미지를 길게 눌러서 복사하거나 끌어다 놓아 보세요.',
+}
+
+const PASTE_NOTICES = {
+  empty: '붙여넣을 사진이 없어요. 사진을 먼저 복사해 주세요.',
+  error: '붙여넣지 못했어요. 사진 고르기를 눌러 주세요.',
 }
 
 type Status = 'idle' | 'loading' | 'error'
@@ -23,18 +30,27 @@ export function App() {
   const [history, dispatch] = useReducer(historyReducer, initialHistory)
   const [drawing, setDrawing] = useState(false)
   const [libraryOpen, setLibraryOpen] = useState(false)
+  const [finishing, setFinishing] = useState(false)
+  const [pasteFailed, setPasteFailed] = useState<keyof typeof PASTE_NOTICES | null>(null)
   const input = useRef<HTMLInputElement>(null)
   const latest = useRef(0)
   const [quick, setQuick] = useQuickShapes()
   const doc = history.present
-  const output = useExport(photo, doc, history.base === null)
+  const output = useExport(photo, doc, history.base === null, finishing)
   const step = output.state.step
-  const notice = step === 'ready' || step === 'error' || step === 'copy-error' ? NOTICES[step] : null
+  const notice =
+    step === 'ready' || step === 'error' || step === 'copy-error'
+      ? NOTICES[step]
+      : pasteFailed && PASTE_NOTICES[pasteFailed]
 
   const pick = () => input.current?.click()
   const openLibrary = useCallback(() => {
     setDrawing(false)
     setLibraryOpen(true)
+  }, [])
+  const finish = useCallback(() => {
+    setDrawing(false)
+    setFinishing(true)
   }, [])
   const toggleDrawing = useCallback(() => setDrawing((on) => !on), [])
   const selectShape = useCallback((name: string) => {
@@ -79,7 +95,17 @@ export function App() {
     e.target.value = '' // 같은 사진을 다시 골라도 바뀌게
     if (file) void open(file)
   }
-  const dropping = useDrop(!libraryOpen && notice === null, (file) => {
+  const paste = async () => {
+    try {
+      const file = await readPhoto()
+      if (file === 'denied') return
+      if (file) await open(file)
+      else setPasteFailed('empty')
+    } catch {
+      setPasteFailed('error')
+    }
+  }
+  const dropping = useDrop(!libraryOpen && !finishing && notice === null, (file) => {
     if (file) return void open(file)
     latest.current++ // 불러오던 사진이 안내를 덮지 않게
     setStatus('error')
@@ -89,7 +115,7 @@ export function App() {
 
   return (
     <>
-      <div className="app" inert={libraryOpen || notice !== null}>
+      <div className="app" inert={libraryOpen || finishing || notice !== null}>
         <div className={dropping ? 'work dropping' : 'work'}>
           {photo && status === 'idle' && (
             <Stage
@@ -105,6 +131,11 @@ export function App() {
               <Icon d="m15 5-7 7 7 7" />
               사진
             </button>
+            {photo && status === 'idle' && (
+              <button className="paste" onClick={paste}>
+                붙여넣기
+              </button>
+            )}
             <div className="history">
               <button aria-label="되돌리기" onClick={undo} disabled={!canUndo}>
                 <Icon d="M8 5 4 9l4 4M4 9h10a5 5 0 0 1 0 10h-4" />
@@ -122,9 +153,14 @@ export function App() {
           {status === 'error' && (
             <div className="notice" role="alert">
               <p>사진을 열 수 없어요. 다른 사진을 골라 주세요.</p>
-              <button className="primary" onClick={pick}>
-                사진 고르기
-              </button>
+              <div className="choices">
+                <button className="primary" onClick={pick}>
+                  사진 고르기
+                </button>
+                <button className="copy" onClick={paste}>
+                  붙여넣기
+                </button>
+              </div>
               {photo && (
                 <button className="link" onClick={() => setStatus('idle')}>
                   이전 사진으로 돌아가기
@@ -135,9 +171,14 @@ export function App() {
           {status === 'idle' && !photo && (
             <div className="notice">
               <p>꾸밀 사진을 골라 주세요</p>
-              <button className="primary" onClick={pick}>
-                사진 고르기
-              </button>
+              <div className="choices">
+                <button className="primary" onClick={pick}>
+                  사진 고르기
+                </button>
+                <button className="copy" onClick={paste}>
+                  붙여넣기
+                </button>
+              </div>
             </div>
           )}
         </div>
@@ -146,13 +187,8 @@ export function App() {
           shape={doc.shape}
           size={doc.size}
           rotation={doc.rotation}
-          canSave={photo !== null && status === 'idle'}
-          saving={step === 'working'}
-          copied={step === 'copied'}
-          onSave={output.save}
-          onCopy={output.copy}
-          preview={status === 'idle' ? output.preview : null}
-          previewFresh={output.fresh}
+          canFinish={photo !== null && status === 'idle'}
+          onFinish={finish}
           dispatch={dispatch}
           onSelectShape={selectShape}
           onOpenLibrary={openLibrary}
@@ -162,6 +198,18 @@ export function App() {
         />
         <input ref={input} type="file" accept="image/*" hidden onChange={onFile} />
       </div>
+      {finishing && (
+        <Finish
+          inert={notice !== null}
+          preview={output.preview}
+          fresh={output.fresh}
+          saving={step === 'working'}
+          copied={step === 'copied'}
+          onSave={output.save}
+          onCopy={output.copy}
+          onBack={() => setFinishing(false)}
+        />
+      )}
       {notice && (
         <div className="overlay">
           <div className="dialog" role="alertdialog" aria-labelledby="save-notice">
@@ -171,7 +219,13 @@ export function App() {
                 공유 창 열기
               </button>
             )}
-            <button className="link" onClick={output.close}>
+            <button
+              className="link"
+              onClick={() => {
+                output.close()
+                setPasteFailed(null)
+              }}
+            >
               닫기
             </button>
           </div>

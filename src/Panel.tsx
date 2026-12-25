@@ -19,46 +19,19 @@ type ShapeProps = {
 }
 
 type Props = ShapeProps & {
-  canSave: boolean
-  saving: boolean
-  copied: boolean
-  onSave: () => void
-  onCopy: () => void
-  /** 끌어서 다른 앱에 넣을 완성 이미지의 주소 */
-  preview: string | null | undefined
-  /** 완성 이미지가 지금 화면과 같은지 */
-  previewFresh: boolean
+  canFinish: boolean
+  onFinish: () => void
 }
 
-export const Panel = memo(function Panel({
-  canSave,
-  saving,
-  copied,
-  onSave,
-  onCopy,
-  preview,
-  previewFresh,
-  ...props
-}: Props) {
+export const Panel = memo(function Panel({ canFinish, onFinish, ...props }: Props) {
   return (
     <div className="panel">
       <div className="tools">
         <ShapeTools {...props} />
-        {preview && (
-          <div className="drag-out">
-            <img src={preview} alt="완성 이미지" draggable className={previewFresh ? undefined : 'stale'} />
-            <p>길게 누른 채 끌어서 다른 앱에 넣기</p>
-          </div>
-        )}
       </div>
-      <div className="actions">
-        <button className="copy" disabled={!canSave || saving} onClick={onCopy}>
-          {copied ? '복사됨' : '복사'}
-        </button>
-        <button className="save" disabled={!canSave || saving} onClick={onSave}>
-          {saving ? '이미지를 만드는 중' : '저장'}
-        </button>
-      </div>
+      <button className="primary" disabled={!canFinish} onClick={onFinish}>
+        완료
+      </button>
     </div>
   )
 })
