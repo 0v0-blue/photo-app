@@ -36,6 +36,7 @@ export type Action =
   | { type: 'undo' }
   | { type: 'redo' }
   | { type: 'new-photo' }
+  | { type: 'reset' }
 
 const LIMIT = 100
 
@@ -81,6 +82,8 @@ export function historyReducer(state: History, action: Action): History {
       if (!next) return h
       return { past: [...h.past, h.present], present: next, future: rest, base: null }
     }
+    case 'reset':
+      return initialHistory
     case 'new-photo':
       return { past: [], present: { ...state.present, transform: IDENTITY }, future: [], base: null }
   }

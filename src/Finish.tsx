@@ -12,16 +12,21 @@ type Props = {
   onSave: () => void
   onCopy: () => void
   onBack: () => void
+  /** 사진과 편집을 비우고 첫 화면으로 */
+  onReset: () => void
 }
 
 /** 완료를 누르면 나오는 화면. 완성 이미지를 끌거나 복사하거나 저장한다. */
-export function Finish({ inert, preview, fresh, saving, copied, onSave, onCopy, onBack }: Props) {
+export function Finish({ inert, preview, fresh, saving, copied, onSave, onCopy, onBack, onReset }: Props) {
   return (
     <div className="finish" inert={inert}>
       <div className="topbar">
         <button className="back" onClick={onBack}>
           <Icon d="m15 5-7 7 7 7" />
           편집
+        </button>
+        <button className="reset" disabled={saving} onClick={onReset}>
+          처음으로
         </button>
       </div>
       <div className="drag-out">
