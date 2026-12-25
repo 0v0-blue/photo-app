@@ -6,6 +6,7 @@ import { Panel } from './Panel'
 import { useQuickShapes } from './quickShapes'
 import { loadPhoto, releasePhoto, type Photo } from './photo'
 import { Stage } from './Stage'
+import { useDrop } from './useDrop'
 import { useExport } from './useExport'
 
 const NOTICES = {
@@ -59,10 +60,7 @@ export function App() {
     shown.current = photo
   }, [photo])
 
-  const onFile = async (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    e.target.value = '' // 같은 사진을 다시 골라도 바뀌게
-    if (!file) return
+  const open = async (file: File) => {
     const id = ++latest.current
     setDrawing(false)
     setStatus('loading')
@@ -76,13 +74,23 @@ export function App() {
       if (id === latest.current) setStatus('error')
     }
   }
+  const onFile = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    e.target.value = '' // 같은 사진을 다시 골라도 바뀌게
+    if (file) void open(file)
+  }
+  const dropping = useDrop(!libraryOpen && notice === null, (file) => {
+    if (file) return void open(file)
+    latest.current++ // 불러오던 사진이 안내를 덮지 않게
+    setStatus('error')
+  })
 
   const canUndo = drawing || history.base !== null || history.past.length > 0
 
   return (
     <>
       <div className="app" inert={libraryOpen || notice !== null}>
-        <div className="work">
+        <div className={dropping ? 'work dropping' : 'work'}>
           {photo && status === 'idle' && (
             <Stage
               photo={photo}
